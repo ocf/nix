@@ -1,0 +1,97 @@
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
+
+let
+  cfg = config.ocf.gui.greeter;
+in
+{
+  options.ocf.gui.greeter = {
+    enable = lib.mkEnableOption "ocf greeter";
+
+    package = lib.mkOption {
+      type = lib.types.package;
+      default = pkgs.ocf-greeter;
+      defaultText = lib.literalExpression "pkgs.ocf-greeter";
+      description = "The ocf-greeter package to use.";
+    };
+
+    backgroundImage = lib.mkOption {
+      type = lib.types.path;
+      description = "background image for the login screen";
+    };
+
+    outOfOrderImage = lib.mkOption {
+      type = lib.types.path;
+      description = "out of order background image for the login screen";
+    };
+
+    defaultSession = lib.mkOption {
+      type = lib.types.str;
+      description = "the default session to select in the dropdown";
+    };
+  };
+
+  # use unstable greetd module to have correct pam settings (inheriting `login` modules)
+  # FIXME: remove after 26.11 upgrade
+  disabledModules = [
+    "services/display-managers/greetd.nix"
+  ];
+  imports = [
+    "${inputs.nixpkgs-unstable}/nixos/modules/services/display-managers/greetd.nix"
+  ];
+
+  config = lib.mkIf (cfg.enable && config.ocf.gui.enable) (
+    let
+      set-scale = pkgs.writeShellScript "set-scale" ''
+        ${lib.getExe pkgs.wlr-randr} | ${lib.getExe' pkgs.gawk "awk"} '
+          /^[A-Za-z0-9-]+/ { out=$1 } 
+          /\(current\)/ { 
+              split($1, res, "x"); 
+              h=res[2]; 
+              scale=1.0;
+              if(h>=2160) scale=1.75;
+              else if(h>=1440) scale=1.25; 
+              print out, $1, scale;
+              system("${lib.getExe pkgs.wlr-randr} --output " out " --scale " scale)
+          }'
+      '';
+      kanshi-conf = pkgs.writeText "kanshi-conf" ''
+        profile {
+          output * enable
+          exec ${set-scale}
+        }
+      '';
+      display-scale = pkgs.writeShellScript "display-scale" ''
+        ${lib.getExe pkgs.kanshi} --config ${kanshi-conf} &
+        exec "$@"
+      '';
+      greeterCommand = lib.escapeShellArgs [
+        (lib.getExe pkgs.cage)
+        "-s" # allow tty switching
+        "-m"
+        "last" # show on last-connected monitor
+        "--"
+        display-scale
+        (lib.getExe cfg.package)
+        "${config.services.displayManager.sessionData.desktops}/share/wayland-sessions"
+        cfg.defaultSession
+      ];
+    in
+    {
+      environment.etc = {
+        "ocf-greeter/background.png".source = cfg.backgroundImage;
+        "ocf-greeter/out-of-order.png".source = cfg.outOfOrderImage;
+      };
+
+      services.greetd = {
+        enable = true;
+        settings.default_session.command = greeterCommand;
+      };
+    }
+  );
+}
