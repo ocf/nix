@@ -256,7 +256,6 @@ in
           "sntrup761x25519-sha512@openssh.com"
         ];
 
-        X11Forwarding = true;
         GSSAPIAuthentication = "yes";
         GSSAPICleanupCredentials = "yes";
         GSSAPIStrictAcceptorCheck = "yes";
