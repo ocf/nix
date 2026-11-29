@@ -41,20 +41,28 @@ in
   options.ocf.auth = {
     enable = lib.mkEnableOption "OCF authentication";
 
-    staffOnlySSH = lib.mkOption {
-      type = lib.types.bool;
-      description = "Restrict SSH access to ocfstaff and ocfroot. Disable for public login servers (as of now, only carp).";
-      default = true;
-    };
+    ssh = {
+      staffOnly = lib.mkOption {
+        type = lib.types.bool;
+        description = "Restrict SSH access to ocfstaff and ocfroot. Disable for public login servers (as of now, only carp).";
+        default = true;
+      };
 
-    forcePQSafeKexSSH = lib.mkOption {
-      type = lib.types.bool;
-      description = "Force SSH to only allow quantum safe key exchange algorithms.";
-      # quantum computers have not taken over the world yet so we do not need
-      # to break ssh on public servers for anyone who is using a client that
-      # does not support PQ kex.
-      # staff are expected to use clients that are not outdated.
-      default = cfg.staffOnlySSH;
+      forcePQSafeKex = lib.mkOption {
+        type = lib.types.bool;
+        description = "Force SSH to only allow quantum safe key exchange algorithms.";
+        # quantum computers have not taken over the world yet so we do not need
+        # to break ssh on public servers for anyone who is using a client that
+        # does not support PQ kex.
+        # staff are expected to use clients that are not outdated.
+        default = cfg.ssh.staffOnly;
+      };
+
+      useRSAHostKey = lib.mkOption {
+        type = lib.types.bool;
+        description = "Whether to use RSA host keys";
+        default = !cfg.ssh.staffOnly;
+      };
     };
   };
 
@@ -225,9 +233,24 @@ in
     services.openssh = {
       enable = true;
       enableRecommendedAlgorithms = true;
+      hostKeys = [
+        {
+          path = "/etc/ssh/ssh_host_ed25519_key";
+          type = "ed25519";
+        }
+        {
+          path = "/etc/ssh/ssh_host_mldsa44_ed25519_key";
+          type = "mldsa44-ed25519";
+        }
+      ]
+      ++ lib.optional cfg.ssh.useRSAHostKey {
+        bits = 4096;
+        path = "/etc/ssh/ssh_host_rsa_key";
+        type = "rsa";
+      };
 
       settings = {
-        KexAlgorithms = lib.mkIf cfg.forcePQSafeKexSSH [
+        KexAlgorithms = lib.mkIf cfg.ssh.forcePQSafeKex [
           "mlkem768x25519-sha256"
           "sntrup761x25519-sha512"
           "sntrup761x25519-sha512@openssh.com"
@@ -237,7 +260,7 @@ in
         GSSAPIAuthentication = "yes";
         GSSAPICleanupCredentials = "yes";
         GSSAPIStrictAcceptorCheck = "yes";
-        AllowGroups = lib.mkIf cfg.staffOnlySSH [
+        AllowGroups = lib.mkIf cfg.ssh.staffOnly [
           "ocfstaff"
           "ocfroot"
         ];
