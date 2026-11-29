@@ -120,10 +120,8 @@
     CanonicalDomains ocf.berkeley.edu
     Host carp.ocf.berkeley.edu koi.ocf.berkeley.edu
         GSSAPIAuthentication yes
-        GSSAPIKeyExchange yes
         GSSAPIDelegateCredentials yes
     Host *.ocf.berkeley.edu *.ocf.io 169.229.226.* 2607:f140:8801::*
         GSSAPIAuthentication yes
-        GSSAPIKeyExchange yes
   '';
 }

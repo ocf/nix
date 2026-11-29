@@ -193,13 +193,12 @@ in
     };
 
     programs.ssh = {
-      package = pkgs.openssh_gssapi;
+      package = pkgs.opensshWithKerberos;
       extraConfig = ''
         CanonicalizeHostname yes
         CanonicalDomains ocf.berkeley.edu
         Host *.ocf.berkeley.edu *.ocf.io 169.229.226.* 2607:f140:8801::*
             GSSAPIAuthentication yes
-            GSSAPIKeyExchange yes
             GSSAPIDelegateCredentials no
       '';
 
@@ -219,11 +218,6 @@ in
         GSSAPIAuthentication = "yes";
         GSSAPICleanupCredentials = "yes";
         GSSAPIStrictAcceptorCheck = "yes";
-        # ssh gssapi currently does not support a post-quantum safe key exchange
-        # algorithm. lets disable gssapi key exchange and use ssh's default key
-        # exchanges (which supports post-quantum safe key exchange).
-        # Only enable key exchange if host has a keytab
-        #GSSAPIKeyExchange = lib.mkIf hasKeytab "yes";
         AllowGroups = lib.mkIf cfg.staffOnlySSH [
           "ocfstaff"
           "ocfroot"

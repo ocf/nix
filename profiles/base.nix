@@ -222,9 +222,9 @@ in
     emacs
 
     # Default openssh doesn't include GSSAPI support, so we need to override sshfs
-    # to use the openssh_gssapi package instead.
+    # to use the opensshWithKerberos package instead.
     (sshfs.override {
-      openssh = pkgs.openssh_gssapi;
+      openssh = pkgs.opensshWithKerberos;
     })
 
     comma-with-db
