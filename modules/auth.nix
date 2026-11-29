@@ -192,26 +192,43 @@ in
       };
     };
 
-    # dynamically generate the known_hosts file with the public keys of all
-    # nix hosts and directly put it on each host:
-    # - this approach is really simple and avoids the need for managing a cert
-    #   authority.
-    # - one drawback is that hosts need to be re-deployed to in order to
-    #   add/change a host public key.
-    programs.ssh.knownHosts = knownHosts;
-    services.openssh.settings = {
-      GSSAPIAuthentication = "yes";
-      GSSAPICleanupCredentials = "yes";
-      GSSAPIStrictAcceptorCheck = "yes";
-      # ssh gssapi currently does not support a post-quantum safe key exchange
-      # algorithm. lets disable gssapi key exchange and use ssh's default key
-      # exchanges (which supports post-quantum safe key exchange).
-      # Only enable key exchange if host has a keytab
-      #GSSAPIKeyExchange = lib.mkIf hasKeytab "yes";
-      AllowGroups = lib.mkIf cfg.staffOnlySSH [
-        "ocfstaff"
-        "ocfroot"
-      ];
+    programs.ssh = {
+      package = pkgs.openssh_gssapi;
+      extraConfig = ''
+        CanonicalizeHostname yes
+        CanonicalDomains ocf.berkeley.edu
+        Host *.ocf.berkeley.edu *.ocf.io 169.229.226.* 2607:f140:8801::*
+            GSSAPIAuthentication yes
+            GSSAPIKeyExchange yes
+            GSSAPIDelegateCredentials no
+      '';
+
+      # dynamically generate the known_hosts file with the public keys of all
+      # nix hosts and directly put it on each host:
+      # - this approach is really simple and avoids the need for managing a cert
+      #   authority.
+      # - one drawback is that hosts need to be re-deployed to in order to
+      #   add/change a host public key.
+      inherit knownHosts;
+    };
+
+    services.openssh = {
+      enable = true;
+      settings = {
+        X11Forwarding = true;
+        GSSAPIAuthentication = "yes";
+        GSSAPICleanupCredentials = "yes";
+        GSSAPIStrictAcceptorCheck = "yes";
+        # ssh gssapi currently does not support a post-quantum safe key exchange
+        # algorithm. lets disable gssapi key exchange and use ssh's default key
+        # exchanges (which supports post-quantum safe key exchange).
+        # Only enable key exchange if host has a keytab
+        #GSSAPIKeyExchange = lib.mkIf hasKeytab "yes";
+        AllowGroups = lib.mkIf cfg.staffOnlySSH [
+          "ocfstaff"
+          "ocfroot"
+        ];
+      };
     };
   };
 }

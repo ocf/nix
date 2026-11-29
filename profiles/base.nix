@@ -137,18 +137,6 @@ in
     LC_TIME = "en_US.UTF-8";
   };
 
-  programs.ssh = {
-    package = pkgs.openssh_gssapi;
-    extraConfig = ''
-      CanonicalizeHostname yes
-      CanonicalDomains ocf.berkeley.edu
-      Host *.ocf.berkeley.edu *.ocf.io 169.229.226.* 2607:f140:8801::*
-          GSSAPIAuthentication yes
-          GSSAPIKeyExchange yes
-          GSSAPIDelegateCredentials no
-    '';
-  };
-
   programs.vim.enable = true;
   programs.vim.defaultEditor = true;
 
@@ -257,11 +245,6 @@ in
   ];
 
   services = {
-    openssh = {
-      enable = true;
-      settings.X11Forwarding = true;
-    };
-
     pipewire = {
       enable = true;
       pulse.enable = true;
