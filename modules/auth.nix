@@ -40,10 +40,21 @@ in
 {
   options.ocf.auth = {
     enable = lib.mkEnableOption "OCF authentication";
+
     staffOnlySSH = lib.mkOption {
       type = lib.types.bool;
       description = "Restrict SSH access to ocfstaff and ocfroot. Disable for public login servers (as of now, only carp).";
       default = true;
+    };
+
+    forcePQSafeKexSSH = lib.mkOption {
+      type = lib.types.bool;
+      description = "Force SSH to only allow quantum safe key exchange algorithms.";
+      # quantum computers have not taken over the world yet so we do not need
+      # to break ssh on public servers for anyone who is using a client that
+      # does not support PQ kex.
+      # staff are expected to use clients that are not outdated.
+      default = cfg.staffOnlySSH;
     };
   };
 
@@ -213,7 +224,15 @@ in
 
     services.openssh = {
       enable = true;
+      enableRecommendedAlgorithms = true;
+
       settings = {
+        KexAlgorithms = lib.mkIf cfg.forcePQSafeKexSSH [
+          "mlkem768x25519-sha256"
+          "sntrup761x25519-sha512"
+          "sntrup761x25519-sha512@openssh.com"
+        ];
+
         X11Forwarding = true;
         GSSAPIAuthentication = "yes";
         GSSAPICleanupCredentials = "yes";
