@@ -53,12 +53,12 @@
       };
     };
 
-    avahi.publish = {
-      enable = true;
-      userServices = true;
-      domain = true;
-      addresses = true;
-      hinfo = true;
+    avahi.settings.publish = {
+      disable-publishing = false;
+      disable-user-service-publishing = false;
+      publish-domain = true;
+      publish-addresses = true;
+      publish-hinfo = true;
     };
 
     pipewire = {
