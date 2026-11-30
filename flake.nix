@@ -168,25 +168,36 @@
       #
       # NOTE: all hosts will be sharing the same ocf nix modules in this
       # repository regardless of what pkgs or system is set to
-      hostOverrides = builtins.mapAttrs (
-        host: group:
-        # desktops contain a large number of big packages like desktop
-        # environments, browsers, apps, etc. using the big stable channel
-        # instead of stable small prevents needing to compile large packages on
-        # our build server, which balloons build times on flake updates. big
-        # stable lags behind stable small by a few days, which should be
-        # sufficient since our desktops are firewalled and you need to be
-        # physically in the lab to login (ssh is limited to ocfstaff), which
-        # reduces the risk of a remote attack. the main attack vectors on our
-        # desktops are arbitrary code execution, local privilege escalation,
-        # and physical tampering.
-        if group == "desktop" || host == "anglerfish" then
-          {
-            nixpkgs = nixpkgs-stable;
-          }
-        else
-          { }
-      ) hosts;
+      hostOverrides =
+        (builtins.mapAttrs (
+          host: group:
+          # desktops contain a large number of big packages like desktop
+          # environments, browsers, apps, etc. using the big stable channel
+          # instead of stable small prevents needing to compile large packages on
+          # our build server, which balloons build times on flake updates. big
+          # stable lags behind stable small by a few days, which should be
+          # sufficient since our desktops are firewalled and you need to be
+          # physically in the lab to login (ssh is limited to ocfstaff), which
+          # reduces the risk of a remote attack. the main attack vectors on our
+          # desktops are arbitrary code execution, local privilege escalation,
+          # and physical tampering.
+          if group == "desktop" || host == "anglerfish" then
+            {
+              nixpkgs = nixpkgs-stable;
+            }
+          else
+            { }
+        ) hosts)
+        // {
+          scootaloo = {
+            nixpkgs = nixpkgs-deprecated;
+            config.permittedInsecurePackages = [
+              "nodejs-20.20.2"
+              "nodejs-slim-20.20.2"
+              "nodejs-20.20.2-source"
+            ];
+          };
+        };
 
       # ============== #
       # Glue/Internals #

@@ -8,6 +8,10 @@
 {
   imports = [ ../../hardware/virtualized.nix ];
 
+  # FIXME: remove when scootaloo is updated to 26.11
+  # printhost (not needed) depends on 26.11, causing eval errors
+  disabledModules = [ ../../modules/printhost/cups.nix ];
+
   ocf.network = {
     enable = true;
     lastOctet = 29;
