@@ -37,9 +37,11 @@ in
       #rstudio
       zed-editor
       gnome-builder
-      jetbrains.idea
-      jetbrains.pycharm
-      jetbrains.datagrip
+
+      # jetbrains
+      intellij-idea
+      pycharm
+      datagrip
 
       # git
       gitg
@@ -104,7 +106,11 @@ in
       mission-center
       kana
       freerdp
-      zotero
+
+      # 2026-11-30: zotero depends on unfree and insecure:
+      # firefox-esr-140-bin-unwrapped / firefox-esr-140-bin-unwrapped-140.17.0esr
+      # uncomment when zotero is updated
+      #zotero
 
       # password managers
       # uncomment when no longer on EOL electron 39.8.10

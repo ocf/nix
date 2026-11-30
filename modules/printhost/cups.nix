@@ -47,15 +47,6 @@ let
   '';
 in
 {
-  # use nixos-unstable printers module to include nixpkgs pr #558981 and #524127
-  # FIXME remove after nixos-26.11 upgrade
-  disabledModules = [
-    "hardware/printers.nix"
-  ];
-  imports = [
-    "${inputs.nixpkgs-unstable}/nixos/modules/hardware/printers.nix"
-  ];
-
   config = lib.mkIf cfg.enable {
 
     services.printing = {
@@ -70,7 +61,6 @@ in
         "*:443"
       ];
       openFirewall = true;
-      package = pkgs.ocf-cups;
       # using lib.mkForce to overwrite the default extraConf
       extraConf = lib.mkForce ''
         ServerName ${config.networking.fqdn}
@@ -142,7 +132,7 @@ in
       '';
       drivers = [
         ocfCupsBackend
-        pkgs.ocf-hplip
+        pkgs.hplip
       ];
     };
 
