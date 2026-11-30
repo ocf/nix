@@ -69,10 +69,6 @@ in
 
     services.desktopManager.gnome.enable = true;
     services.gnome.gcr-ssh-agent.enable = false;
-    services.desktopManager.gnome.extraGSettingsOverrides = ''
-      [org.gnome.mutter]
-      experimental-features=['scale-monitor-framebuffer', 'xwayland-native-scaling']
-    '';
 
     services.desktopManager.plasma6.enable = true;
 
@@ -155,7 +151,8 @@ in
       fuzzel
 
       # COSMIC greeter override for logout button
-      ocf-cosmic-greeter
+      # FIXME: patch fails to apply on new version
+      #ocf-cosmic-greeter
 
       # OCF IRC
       halloy

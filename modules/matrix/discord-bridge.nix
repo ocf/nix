@@ -2,7 +2,7 @@
   pkgs,
   lib,
   config,
-  pkgs-deprecated,
+  pkgs-ancient,
   ...
 }:
 
@@ -31,11 +31,11 @@ in
       # build with:
       # "error: attribute 'nodeAppDir' missing"
       #
-      # we will pull matrix-appservice-discord from pkgs-deprecated (25.11)
+      # we will pull matrix-appservice-discord from pkgs-ancient (25.11)
       # for now until matrix-appservice-discord is updated.
       #
       # see: https://github.com/NixOS/nixpkgs/issues/515284
-      package = pkgs-deprecated.matrix-appservice-discord;
+      package = pkgs-ancient.matrix-appservice-discord;
 
       environmentFile = config.age.secrets.discord-auth-env.path;
 

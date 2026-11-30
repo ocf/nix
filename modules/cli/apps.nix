@@ -80,7 +80,8 @@ in
       git-lfs
       mercurial
       pre-commit
-      sapling
+      # FIXME: breaks on nixos-26.11-small
+      #sapling
       subversion
 
       # debuggers, and build tools
@@ -231,7 +232,7 @@ in
       asciinema
       colordiff
       ack
-      silver-searcher
+      silver-searcher-ng
       shellcheck
       fzf
       bar
