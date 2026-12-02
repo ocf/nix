@@ -9,6 +9,7 @@
 
 let
   secretsDir = inputs.self + "/secrets";
+  masterIdsDir = secretsDir + "/master-identities";
   hostKeyFile = secretsDir + "/host-keys/${config.networking.hostName}.pub";
 in
 {
@@ -100,7 +101,11 @@ in
   };
 
   age.rekey = {
-    masterIdentities = lib.filesystem.listFilesRecursive (secretsDir + "/master-identities");
+    # get a list of absolute paths to regular files in masterIdsDir, non-recursive
+    # (skips the by-username directory containing symlinks to ids by username)
+    masterIdentities = lib.mapAttrsToList (name: _: masterIdsDir + "/${name}") (
+      lib.filterAttrs (_: type: type == "regular") (builtins.readDir masterIdsDir)
+    );
     storageMode = "local";
     localStorageDir = inputs.self + "/secrets/rekeyed/${config.networking.hostName}";
     hostPubkey = lib.mkIf (builtins.pathExists hostKeyFile) (builtins.readFile hostKeyFile);

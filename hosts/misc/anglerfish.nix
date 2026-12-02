@@ -45,7 +45,6 @@
       enable = true;
       settings = {
         port = 6600;
-        bind_to_address = "0.0.0.0";
         audio_output = lib.singleton {
           type = "pulse";
           name = "Local Music Player Daemon";
