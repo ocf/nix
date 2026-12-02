@@ -26,6 +26,25 @@ let
   '';
   # override ocf-tv from util
   ocf-tv = lib.hiPrio vncScript;
+  catppuccin-sddm =
+    (pkgs.catppuccin-sddm.override {
+      themeConfig.General = {
+        FontSize = 12;
+        Background = "/etc/ocf-assets/images/login.png";
+        #Logo = "/etc/ocf-assets/images/penguin.svg";
+        CustomBackground = true;
+      };
+    }).overrideAttrs
+      (old: {
+        postInstall = (old.postInstall or "") + ''
+          rev="${config.system.nixos.label}"
+
+          # add the commit hash to the bottom left corner of sddm
+          for qml in $out/share/sddm/themes/*/Main.qml; do
+            sed -i 's/^}$/    Text { anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.margins: 10; text: "'"$rev"'"; color: "white"; z: 100 }\n}/' "$qml"
+          done
+        '';
+      });
 in
 {
   options.ocf.gui = {
@@ -119,6 +138,8 @@ in
     };
 
     environment.systemPackages = with pkgs; [
+      catppuccin-sddm
+
       # terminal emulators
       kitty
       foot
@@ -172,15 +193,17 @@ in
 
       displayManager = {
         defaultSession = cfg.desktop;
-      };
-    };
 
-    ocf.gui.greeter = {
-      enable = true;
-      defaultSession = cfg.desktop;
-      displayScale = 1.75;
-      backgroundImage = ./assets/images/login.png;
-      outOfOrderImage = ./assets/images/login-afool.png;
+        sddm = {
+          enable = true;
+          theme = "${catppuccin-sddm}/share/sddm/themes/catppuccin-latte";
+          wayland.enable = true;
+          settings.Users = {
+            RememberLastUser = false;
+            RememberLastSession = false;
+          };
+        };
+      };
     };
 
     systemd.user.services.brightness-reset = {
