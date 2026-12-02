@@ -48,17 +48,14 @@ in
   config = lib.mkIf (cfg.enable && config.ocf.gui.enable) (
     let
       set-scale = pkgs.writeShellScript "set-scale" ''
-        ${lib.getExe pkgs.wlr-randr} | ${lib.getExe' pkgs.gawk "awk"} '
-          /^[A-Za-z0-9-]+/ { out=$1 } 
-          /\(current\)/ { 
-              split($1, res, "x"); 
-              h=res[2]; 
-              scale=1.0;
-              if(h>=2160) scale=1.75;
-              else if(h>=1440) scale=1.25; 
-              print out, $1, scale;
-              system("${lib.getExe pkgs.wlr-randr} --output " out " --scale " scale)
-          }'
+        ${lib.getExe pkgs.wlr-randr} --json | ${lib.getExe pkgs.jq} -r '.[] | [.name, (.modes[] | select(.current == true).height)] | @tsv' | while read -r name height; do
+          if [ "$height" -ge 2160 ]; then
+            scale="1.8"
+          else
+            scale="1.0"
+          fi
+          ${lib.getExe pkgs.wlr-randr} --output "$name" --scale "$scale"
+        done
       '';
       kanshi-conf = pkgs.writeText "kanshi-conf" ''
         profile {
