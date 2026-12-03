@@ -483,11 +483,11 @@
         "treefmt-nix": "treefmt-nix_3"
       },
       "locked": {
-        "lastModified": 1796179570,
-        "narHash": "sha256-xvORpqH2gZ7lbB6GbNc67UgTdgiL/53085KZ/I2V1ks=",
+        "lastModified": 1796361261,
+        "narHash": "sha256-wT58kZUL2SjGZiGtpj1lfXVbdTf7FFBmfd4Hs1WLAjU=",
         "owner": "ocf",
         "repo": "ocf-greeter",
-        "rev": "af6cf0183d7eb3dec5b4641c4534a899e773a3cb",
+        "rev": "e54114e0491f93a8452126a86ed783237708f7b5",
         "type": "github"
       },
       "original": {
