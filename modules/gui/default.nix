@@ -178,7 +178,7 @@ in
     ocf.gui.greeter = {
       enable = true;
       defaultSession = cfg.desktop;
-      backgroundImage = ./assets/images/login.png;
+      backgroundImage = ./assets/images/login-winter.png;
       outOfOrderImage = ./assets/images/login-afool.png;
     };
 
