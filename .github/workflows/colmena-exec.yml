@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       hosts:
-        description: 'Comma separated hostnames or tags (ex: @desktops) to exec on'
+        description: 'Comma separated hostnames or tags (ex: @desktop) to exec on'
         required: true
         type: string
       argv:
