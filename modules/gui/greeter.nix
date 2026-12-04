@@ -75,7 +75,9 @@ in
         "--"
         display-scale
         (lib.getExe cfg.package)
+        "--sessions-dir"
         "${config.services.displayManager.sessionData.desktops}/share/wayland-sessions"
+        "--default-session"
         cfg.defaultSession
       ];
     in
