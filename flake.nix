@@ -81,7 +81,7 @@
     };
 
     ocf-greeter = {
-      url = "github:ocf/ocf-greeter";
+      url = "github:ocf/ocf-greeter/v1.1.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
