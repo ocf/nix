@@ -91,6 +91,11 @@ in
         enable = true;
         settings.default_session.command = greeterCommand;
       };
+
+      users.users.greeter = {
+        home = "/var/lib/ocf-greeter";
+        createHome = true;
+      };
     }
   );
 }
