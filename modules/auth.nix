@@ -40,10 +40,29 @@ in
 {
   options.ocf.auth = {
     enable = lib.mkEnableOption "OCF authentication";
-    staffOnlySSH = lib.mkOption {
-      type = lib.types.bool;
-      description = "Restrict SSH access to ocfstaff and ocfroot. Disable for public login servers (as of now, only carp).";
-      default = true;
+
+    ssh = {
+      staffOnly = lib.mkOption {
+        type = lib.types.bool;
+        description = "Restrict SSH access to ocfstaff and ocfroot. Disable for public login servers (as of now, only carp).";
+        default = true;
+      };
+
+      forcePQSafeKex = lib.mkOption {
+        type = lib.types.bool;
+        description = "Force SSH to only allow quantum safe key exchange algorithms.";
+        # quantum computers have not taken over the world yet so we do not need
+        # to break ssh on public servers for anyone who is using a client that
+        # does not support PQ kex.
+        # staff are expected to use clients that are not outdated.
+        default = cfg.ssh.staffOnly;
+      };
+
+      useRSAHostKey = lib.mkOption {
+        type = lib.types.bool;
+        description = "Whether to use RSA host keys";
+        default = !cfg.ssh.staffOnly;
+      };
     };
   };
 
@@ -192,26 +211,59 @@ in
       };
     };
 
-    # dynamically generate the known_hosts file with the public keys of all
-    # nix hosts and directly put it on each host:
-    # - this approach is really simple and avoids the need for managing a cert
-    #   authority.
-    # - one drawback is that hosts need to be re-deployed to in order to
-    #   add/change a host public key.
-    programs.ssh.knownHosts = knownHosts;
-    services.openssh.settings = {
-      GSSAPIAuthentication = "yes";
-      GSSAPICleanupCredentials = "yes";
-      GSSAPIStrictAcceptorCheck = "yes";
-      # ssh gssapi currently does not support a post-quantum safe key exchange
-      # algorithm. lets disable gssapi key exchange and use ssh's default key
-      # exchanges (which supports post-quantum safe key exchange).
-      # Only enable key exchange if host has a keytab
-      #GSSAPIKeyExchange = lib.mkIf hasKeytab "yes";
-      AllowGroups = lib.mkIf cfg.staffOnlySSH [
-        "ocfstaff"
-        "ocfroot"
-      ];
+    programs.ssh = {
+      package = pkgs.opensshWithKerberos;
+      extraConfig = ''
+        CanonicalizeHostname yes
+        CanonicalDomains ocf.berkeley.edu
+        Host *.ocf.berkeley.edu *.ocf.io 169.229.226.* 2607:f140:8801::*
+            GSSAPIAuthentication yes
+            GSSAPIDelegateCredentials no
+      '';
+
+      # dynamically generate the known_hosts file with the public keys of all
+      # nix hosts and directly put it on each host:
+      # - this approach is really simple and avoids the need for managing a cert
+      #   authority.
+      # - one drawback is that hosts need to be re-deployed to in order to
+      #   add/change a host public key.
+      inherit knownHosts;
+    };
+
+    services.openssh = {
+      enable = true;
+      enableRecommendedAlgorithms = true;
+      hostKeys = [
+        {
+          path = "/etc/ssh/ssh_host_ed25519_key";
+          type = "ed25519";
+        }
+        {
+          path = "/etc/ssh/ssh_host_mldsa44_ed25519_key";
+          type = "mldsa44-ed25519";
+        }
+      ]
+      ++ lib.optional cfg.ssh.useRSAHostKey {
+        bits = 4096;
+        path = "/etc/ssh/ssh_host_rsa_key";
+        type = "rsa";
+      };
+
+      settings = {
+        KexAlgorithms = lib.mkIf cfg.ssh.forcePQSafeKex [
+          "mlkem768x25519-sha256"
+          "sntrup761x25519-sha512"
+          "sntrup761x25519-sha512@openssh.com"
+        ];
+
+        GSSAPIAuthentication = "yes";
+        GSSAPICleanupCredentials = "yes";
+        GSSAPIStrictAcceptorCheck = "yes";
+        AllowGroups = lib.mkIf cfg.ssh.staffOnly [
+          "ocfstaff"
+          "ocfroot"
+        ];
+      };
     };
   };
 }
