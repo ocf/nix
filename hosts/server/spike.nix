@@ -66,6 +66,10 @@
         enable = true;
         repo = "imprint";
       }
+      {
+        enable = true;
+        repo = "ocf-greeter";
+      }
     ];
   };
 
