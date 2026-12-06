@@ -63,6 +63,7 @@ in
       dosbox
       dolphin-emu
       ryubing
+      rpsc3
 
       # minecraft
       prismlauncher
@@ -110,6 +111,7 @@ in
       # uncomment when no longer on EOL electron 39.8.10
       #bitwarden-desktop
       _1password-gui
+      keepassxc
     ];
   };
 }
