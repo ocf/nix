@@ -63,7 +63,7 @@ in
       dosbox
       dolphin-emu
       ryubing
-      rpsc3
+      rpcs3
 
       # minecraft
       prismlauncher
