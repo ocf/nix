@@ -1,5 +1,6 @@
 {
   pkgs,
+  pkgs-stable,
   lib,
   config,
   ...
@@ -23,7 +24,10 @@ in
     (lib.mkIf cfg.enable {
       environment.systemPackages = with pkgs; [
         python3Packages.cached-property
-        wezterm.headless # wezterm-mux-server
+
+        # the version of wezterm must match on the client and server
+        # as the desktops are on pkgs-stable, server wezterm should be also
+        pkgs-stable.wezterm.headless # wezterm-mux-server
       ];
 
       # -s to display output in human friendly units by default
