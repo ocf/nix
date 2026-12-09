@@ -156,6 +156,7 @@
               "nvidia-settings"
               "nvidia-x11"
               "nvidia-kernel-modules"
+              "rpcs3"
               "steam"
               "steam-unwrapped"
               "vscode"
