@@ -349,10 +349,10 @@
 
         # FIXME: update cups to 2.4.20 to fix CVE's until NixOS/nixpkgs#586508 reaches stable
         ocf-cups = prev.cups.overrideAttrs (old: {
-          version = "2.4.20";
+          version = "2.4.21";
           src = final.fetchurl {
             inherit (old.src) url;
-            hash = "sha256-q02c1/PlgGAJHSsklyIj1kAWdfEcSbZav09u8x3qIv8=";
+            hash = "sha256-fsSM8qgYJmox+MOMtMmGxon3d2YF3oOzUqVecoG+pw8=";
           };
           patches = [ ];
         });
