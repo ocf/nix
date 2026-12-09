@@ -355,6 +355,8 @@
             hash = "sha256-fsSM8qgYJmox+MOMtMmGxon3d2YF3oOzUqVecoG+pw8=";
           };
           patches = [ ];
+          buildInputs = old.buildInputs ++ [ final.openssl ];
+          configureFlags = old.configureFlags ++ [ "--with-tls=openssl" ];
         });
 
         # nixpkgs quota is built without RPC support, it can't query
