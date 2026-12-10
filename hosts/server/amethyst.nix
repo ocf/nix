@@ -8,7 +8,7 @@
     lastOctet = 50;
   };
 
-  ocf.auth.staffOnlySSH = false;
+  ocf.auth.ssh.staffOnly = false;
 
   ocf.webhost = {
     enable = true;

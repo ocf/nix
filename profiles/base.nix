@@ -146,18 +146,6 @@ in
     LC_TIME = "en_US.UTF-8";
   };
 
-  programs.ssh = {
-    package = pkgs.openssh_gssapi;
-    extraConfig = ''
-      CanonicalizeHostname yes
-      CanonicalDomains ocf.berkeley.edu
-      Host *.ocf.berkeley.edu *.ocf.io 169.229.226.* 2607:f140:8801::*
-          GSSAPIAuthentication yes
-          GSSAPIKeyExchange yes
-          GSSAPIDelegateCredentials no
-    '';
-  };
-
   programs.vim.enable = true;
   programs.vim.defaultEditor = true;
 
@@ -243,9 +231,9 @@ in
     emacs
 
     # Default openssh doesn't include GSSAPI support, so we need to override sshfs
-    # to use the openssh_gssapi package instead.
+    # to use the opensshWithKerberos package instead.
     (sshfs.override {
-      openssh = pkgs.openssh_gssapi;
+      openssh = pkgs.opensshWithKerberos;
     })
 
     comma-with-db
@@ -266,11 +254,6 @@ in
   ];
 
   services = {
-    openssh = {
-      enable = true;
-      settings.X11Forwarding = true;
-    };
-
     pipewire = {
       enable = true;
       pulse.enable = true;
