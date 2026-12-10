@@ -5,10 +5,12 @@
     # default nixpkgs channel is stable small for quicker security updates.
     # big channel can be used on demand if stable small leads to ballooned
     # build times.
-    nixpkgs.url = "https://channels.nixos.org/nixos-26.05-small/nixexprs.tar.zst";
-    nixpkgs-stable.url = "https://channels.nixos.org/nixos-26.05/nixexprs.tar.zst";
+    nixpkgs.url = "https://channels.nixos.org/nixos-26.11-small/nixexprs.tar.zst";
+    nixpkgs-stable.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
 
     nixpkgs-unstable.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
+
+    # FIXME: scootaloo needs to stop using this so this can be removed
     nixpkgs-deprecated.url = "github:nixos/nixpkgs/nixos-25.11";
 
     systems.url = "github:nix-systems/default/main";
@@ -163,7 +165,7 @@
               "zoom"
               "drawio"
               "datagrip"
-              "idea"
+              "intellij-idea"
               "pycharm"
               "davinci-resolve"
               "1password"
@@ -342,20 +344,9 @@
         plasma-applet-commandoutput = final.callPackage ./pkgs/plasma-applet-commandoutput.nix { };
         ocf-cosmic-applets = ocf-cosmic-applets.packages.${final.stdenv.hostPlatform.system}.default;
         ocf-cosmic-greeter = final.callPackage ./pkgs/ocf-cosmic-greeter.nix { };
-        ocf-hplip = final.callPackage ./pkgs/ocf-hplip.nix { };
         ocf-niks3-push = final.callPackage ./pkgs/ocf-niks3-push {
           niks3 = niks3.packages.${final.stdenv.hostPlatform.system}.default;
         };
-
-        # FIXME: update cups to 2.4.20 to fix CVE's until NixOS/nixpkgs#586508 reaches stable
-        ocf-cups = prev.cups.overrideAttrs (old: {
-          version = "2.4.20";
-          src = final.fetchurl {
-            inherit (old.src) url;
-            hash = "sha256-q02c1/PlgGAJHSsklyIj1kAWdfEcSbZav09u8x3qIv8=";
-          };
-          patches = [ ];
-        });
 
         # nixpkgs quota is built without RPC support, it can't query
         # NFS quotas from the filehost via rquotad.

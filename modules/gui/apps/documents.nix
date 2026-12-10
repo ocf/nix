@@ -57,7 +57,7 @@ in
       papers
 
       # libreoffice
-      libreoffice
+      libreoffice-stable
       mythes
       hunspell # spell check
       hunspellDicts.en_US
@@ -73,7 +73,6 @@ in
       # useful for iso files even without a cd drive
       kdePackages.k3b
       apostrophe
-      #texliveFull
       texstudio
 
       aseprite

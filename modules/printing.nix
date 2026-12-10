@@ -26,8 +26,7 @@ in
       browsed.enable = false;
       browsing = false;
       stateless = true;
-      drivers = [ pkgs.ocf-hplip ];
-      package = pkgs.ocf-cups;
+      drivers = [ pkgs.hplip ];
     };
     hardware.printers = {
       ensureDefaultPrinter = "OCF-BW";
