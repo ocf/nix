@@ -21,6 +21,7 @@ in
         "/var/lib/nixos"
         "/var/lib/systemd/coredump"
         "/var/log"
+        "/games"
       ];
       files = [
         "/etc/machine-id"
