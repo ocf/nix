@@ -1,6 +1,7 @@
 import pickle
 import re
 import sys
+import random
 from datetime import datetime
 from syslog import syslog
 from typing import NamedTuple

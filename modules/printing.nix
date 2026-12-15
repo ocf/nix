@@ -26,6 +26,11 @@ in
       browsed.enable = false;
       browsing = false;
       stateless = true;
+      drivers = [
+        (pkgs.writeTextDir "share/cups/model/ocf-virtual.ppd" (
+          builtins.readFile ./printhost/ocf-virtual.ppd
+        ))
+      ];
     };
     hardware.printers = {
       ensureDefaultPrinter = "OCF";
@@ -33,7 +38,7 @@ in
         {
           deviceUri = "ipps://${cfg.printhostURL}/printers/OCF?waitjob=false&waitprinter=false";
           name = "OCF";
-          model = "everywhere";
+          model = "ocf-virtual.ppd";
           location = "OCF lab";
         }
       ];

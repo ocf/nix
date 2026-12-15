@@ -82,7 +82,7 @@ def enforce_print(conn, mysql_pass, wayout_pass, job_data, job: Job):
         # FIXME: DB uses the printer_name to determine if the job is color, not job.color
 
         # move and release job
-        conn.moveJob(job.id, job.printer_name)
+        conn.moveJob(int(job.id), job.printer_name)
         conn.setJobHoldUntil(job.id, "no-hold")
         syslog(f"job {job.id}: released")
         save_pending_job_data(job_data, job)
