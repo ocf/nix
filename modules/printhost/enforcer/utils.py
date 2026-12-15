@@ -232,15 +232,24 @@ def choose_weighted_printer(conn, job: Job):
     names = []
     weights = []
 
+    names_to_uri = {}
+
     for name, attrs in printers.items():
+        if name == "OCF":
+            continue
+
         w = get_printer_weight(name, attrs, job)
         if w > 0:
             names.append(name)
             weights.append(w)
+            names_to_uri[name] = attrs.get("printer-uri-supported")
 
     # all printers offline
     if not names:
         return None
 
-    return random.choices(names, weights=weights, k=1)[0]
+    choice_name = random.choices(names, weights=weights, k=1)[0]
+    choice_uri = names_to_uri.get(choice_name)
+
+    return choice_name, choice_uri
 

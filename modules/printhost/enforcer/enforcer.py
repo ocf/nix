@@ -76,13 +76,17 @@ def enforce_print(conn, mysql_pass, wayout_pass, job_data, job: Job):
             cancel_job(conn, wayout_pass, job, quo, INSUFFICIENT_COLOR_QUOTA)
 
         # get destination printer
+        prev_printer_uri = job.printer_uri;
+        dest_printer_name, dest_printer_uri = choose_weighted_printer(conn, job)
+
         job = job._replace(
-            printer_name=choose_weighted_printer(conn, job),
+            printer_name=dest_printer_name,
+            printer_uri=dest_printer_uri,
         )
         # FIXME: DB uses the printer_name to determine if the job is color, not job.color
 
         # move and release job
-        conn.moveJob(int(job.id), job.printer_name)
+        conn.moveJob("ipp://localhost/printers/OCF", job.id, job.printer_uri)
         conn.setJobHoldUntil(job.id, "no-hold")
         syslog(f"job {job.id}: released")
         save_pending_job_data(job_data, job)
