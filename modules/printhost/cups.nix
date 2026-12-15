@@ -28,13 +28,16 @@ in
       browsing = false;
       stateless = true;
       webInterface = true;
-      defaultShared = true;
+      defaultShared = false;
       listenAddresses = [
         "*:631"
         "*:443"
       ];
       openFirewall = true;
       package = pkgs.ocf-cups;
+      drivers = [
+        (pkgs.writeTextDir "share/cups/model/ocf-virtual.ppd" (builtins.readFile ./ocf-virtual.ppd))
+      ];
       # using lib.mkForce to overwrite the default extraConf
       extraConf = lib.mkForce ''
         ServerName ${config.networking.fqdn}
@@ -120,10 +123,6 @@ in
             description = "HP LaserJet M806";
             location = "OCF lab";
             deviceUri = "ipps://${printer}.ocf.berkeley.edu?waitjob=false&waitprinter=false";
-            ppdOptions = {
-              printer-is-shared = "false"; # don't share the individual printers in the class
-              Duplex = "DuplexNoTumble";
-            };
           }) bwPrinters)
           ++ [
             {
@@ -133,19 +132,19 @@ in
               location = "OCF lab";
               deviceUri = "ipps://fishpaper.ocf.berkeley.edu?waitjob=false&waitprinter=false";
             }
+            {
+              name = "OCF";
+              model = "ocf-virtual.ppd";
+              description = "OCF Printers";
+              location = "OCF lab";
+              deviceUri = "file:/dev/null";
+              ppdOptions.printer-is-shared = "true";
+            }
           ];
-
-        ensureClasses = {
-          OCF-BW-Group = {
-            location = "OCF lab";
-            printers = bwPrinters;
-          };
-        };
       };
 
     systemd.services.cups.postStart = lib.mkAfter ''
-      lpadmin -p OCF-BW-Group -o job-hold-until-default=indefinite
-      lpadmin -p fishpaper -o job-hold-until-default=indefinite
+      lpadmin -p OCF -o job-hold-until-default=indefinite
     '';
 
     services.avahi.enable = lib.mkForce false;

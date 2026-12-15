@@ -1,6 +1,7 @@
 import pickle
 import re
 import sys
+import random
 from datetime import datetime
 from syslog import syslog
 from typing import NamedTuple
@@ -14,11 +15,6 @@ from pypdf import PdfReader
 
 MYSQL_PASSWORD_FILE = "@mysqlPasswordFile@"
 WAYOUT_PASSWORD_FILE = "@wayoutPasswordFile@"
-
-# CUPS backend exit codes
-CUPS_BACKEND_OK = 0
-CUPS_BACKEND_FAILED = 1  # retry job
-CUPS_BACKEND_CANCEL = 5  # cancel job, don't retry
 
 WAYOUT_APP_NAME = "Printer"
 WAYOUT_PORT = 6767
@@ -52,7 +48,7 @@ def page_count(job: Job):
     total_sides = pages * copies
     if total_sides <= 0:
         syslog(f"failed to get document sides (pages={pages}, copies={copies})")
-        sys.exit(CUPS_BACKEND_CANCEL)
+        sys.exit()
     return total_sides
 
 
@@ -76,24 +72,7 @@ def page_size(job: Job):  # TODO rewrite
 
 
 def send_printer_mail(message: Message, job: Job, quo: quota.UserQuota | None):
-    body = message.body.format(
-        user=job.user,
-        time=job.time,
-        doc_name=job.document_title,
-        pages=job.pages,
-        daily_quota=quota.daily_quota(),
-        semester_quota=quota.SEMESTERLY_QUOTA,
-        color_quota=quota.COLOR_QUOTA,
-    )
-
-    if quo:
-        body = body.format(
-            daily_pages=quo.daily,
-            semester_pages=quo.semesterly,
-            color_pages=quo.color,
-        )
-
-    send_mail_user(job.user, message.subject, body)
+    send_mail_user(job.user, message.subject, message.body)
 
 
 def get_hostname(job: Job):
@@ -105,7 +84,7 @@ def get_hostname(job: Job):
 
 
 def send_notification(
-    wayout_pass, job: Job, quo: quota.UserQuota | None, message: Message
+    wayout_pass, job: Job, message: Message
 ):
     try:
         if job.hostname == "":
@@ -127,21 +106,42 @@ def notify_user(
     wayout_pass, job: Job, quo: quota.UserQuota | None, reason: MessagePair
 ):
     if reason.message:
-        send_printer_mail(format_message(job, quo, reason.message), job, quo)
+        message = format_email(job, quo, reason.message)
+        send_mail_user(job.user, message.subject, message.body)
+
     send_notification(
-        wayout_pass, job, quo, format_message(job, quo, reason.notification)
+        wayout_pass, job, format_notification(job, quo, reason.notification)
     )
 
 
 def cancel_job(
     conn, wayout_pass, job: Job, quo: quota.UserQuota | None, reason: MessagePair
 ):
+    conn.cancelJob(job.id) # cancel first in case notifying throws errors
     notify_user(wayout_pass, job, quo, reason)
-    conn.cancelJob(job.id)
     sys.exit()
 
 
-def format_message(job: Job, quo: quota.UserQuota | None, message: Message):
+def format_notification(job: Job, quo: quota.UserQuota, message: Message):
+    quota = None
+    if message is NOTIFY_COLOR_QUOTA:
+        quota = quo.color
+    elif message is NOTIFY_QUOTA:
+        quota = quo.daily
+
+    body = message.body.format(
+        user=job.user,
+        time=job.time,
+        doc_name=job.document_title,
+        document=job.document_title,
+        printer=job.printer_name,
+        pages=job.pages,
+        quota=quota,
+    )
+
+    return Message(subject=message.subject, body=body)
+
+def format_email(job: Job, quo: quota.UserQuota, message: Message):
     body = message.body.format(
         user=job.user,
         time=job.time,
@@ -152,15 +152,13 @@ def format_message(job: Job, quo: quota.UserQuota | None, message: Message):
         daily_quota=quota.daily_quota(),
         semester_quota=quota.SEMESTERLY_QUOTA,
         color_quota=quota.COLOR_QUOTA,
+        daily_pages=quo.daily,
+        semester_pages=quo.semesterly,
+        color_pages=quo.color,
     )
-    if quo:
-        body = body.format(
-            daily_pages=quo.daily,
-            semester_pages=quo.semesterly,
-            color_pages=quo.color,
-        )
 
     return Message(subject=message.subject, body=body)
+
 
 
 def add_db_job(c, job: Job):
@@ -184,3 +182,66 @@ def save_pending_job_data(job_data, job):
 
 def get_pending_job_data(job_data, job):
     return job_data.get(job.uuid)
+
+
+
+ALLOW_BW_ON_COLOR = True
+ERROR_REGEX = re.compile(r"-error$")
+# return a weight for load balancing
+# printers with a weight == 0 will not be chosen
+def get_printer_weight(name, attrs, job: Job):
+    weight = 1.0
+
+    accepting = attrs.get("printer-is-accepting-jobs", True)
+    state = attrs.get("printer-state")
+
+    state_reasons = attrs.get("printer-state-reasons") or []
+    if isinstance(state_reasons, str):
+        state_reasons = [state_reasons]
+
+    ptype = attrs.get("printer-type", 0)
+    is_color = bool(ptype & cups.CUPS_PRINTER_COLOR)
+
+    if job.color and not is_color:
+        return 0.0
+
+    if not job.color and is_color:
+        if ALLOW_BW_ON_COLOR:
+            weight *= 0.5
+        else:
+            return 0.0
+
+    if state == cups.IPP_PRINTER_STOPPED or not accepting:
+        return 0.0
+
+    for r in state_reasons:
+        if ERROR_REGEX.search(r) or r in {"stopped", "paused", "offline-report"}:
+            return 0.0
+
+    if ("cups-waiting-for-job-completed" in state_reasons) or (state == cups.IPP_PRINTER_PROCESSING):
+        weight *= 0.5
+
+    return weight
+
+
+def choose_weighted_printer(conn, job: Job):
+    printers = conn.getPrinters()
+    printer_names_uris = []
+    weights = []
+
+    for name, attrs in printers.items():
+        if name == "OCF":
+            continue
+
+        w = get_printer_weight(name, attrs, job)
+        if w > 0:
+            uri = attrs.get("printer-uri-supported")
+            printer_names_uris.append((name, uri))
+            weights.append(w)
+
+    # all printers offline
+    if not printer_names_uris:
+        return None, None
+
+    return random.choices(printer_names_uris, weights=weights, k=1)[0]
+

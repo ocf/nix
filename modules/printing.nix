@@ -27,30 +27,19 @@ in
       browsing = false;
       stateless = true;
       drivers = [
-        (pkgs.writeTextDir "share/cups/model/OCF-BW-Group.ppd" (builtins.readFile ./OCF-BW-Group.ppd))
-        (pkgs.writeTextDir "share/cups/model/fishpaper.ppd" (builtins.readFile ./fishpaper.ppd))
+        (pkgs.writeTextDir "share/cups/model/ocf-virtual.ppd" (
+          builtins.readFile ./printhost/ocf-virtual.ppd
+        ))
       ];
     };
     hardware.printers = {
-      ensureDefaultPrinter = "OCF-BW";
+      ensureDefaultPrinter = "OCF";
       ensurePrinters = [
         {
-          deviceUri = "ipps://${cfg.printhostURL}/classes/OCF-BW-Group?waitjob=false&waitprinter=false";
-          name = "OCF-BW";
-          model = "OCF-BW-Group.ppd"; # generated ppd from `logjam`
+          deviceUri = "ipps://${cfg.printhostURL}/printers/OCF?waitjob=false&waitprinter=false";
+          name = "OCF";
+          model = "ocf-virtual.ppd";
           location = "OCF lab";
-          ppdOptions = {
-            Duplex = "DuplexNoTumble";
-          };
-        }
-        {
-          deviceUri = "ipps://${cfg.printhostURL}/printers/fishpaper?waitjob=false&waitprinter=false";
-          name = "OCF-Color";
-          model = "fishpaper.ppd";
-          location = "OCF lab";
-          ppdOptions = {
-            Duplex = "None";
-          };
         }
       ];
     };

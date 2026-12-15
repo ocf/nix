@@ -56,7 +56,7 @@ def process_new_jobs(conn, job_data, job_id_list):
             printer = PurePosixPath(urlparse(printer_uri).path).name
 
             syslog(
-                f"Job #{job_id} | Printer: {printer} | User: {user} | Title: {job_name} | Host: {host} | Color: {color}"
+                f"Job #{job_id} | Printer: {printer} (uri: {printer_uri}) | User: {user} | Title: {job_name} | Host: {host} | Color: {color}"
             )
 
             job = Job(
@@ -166,6 +166,7 @@ def monitor_cups_jobs(conn, job_data):
                         new_job_ids.append(job_id)
                     elif reason == "job-completed":
                         completed_job_ids.append(job_id)
+                    # FIXME: handle job-canceled
                 else:
                     syslog("failed to get job id")
 
