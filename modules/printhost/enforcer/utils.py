@@ -184,3 +184,62 @@ def save_pending_job_data(job_data, job):
 
 def get_pending_job_data(job_data, job):
     return job_data.get(job.uuid)
+
+
+
+ALLOW_BW_ON_COLOR = True
+ERROR_REGEX = re.compile(r"-error$")
+# return a weight for load balancing
+# printers with a weight == 0 will not be chosen
+def get_printer_weight(name, attrs, job: Job):
+    weight = 1.0
+
+    accepting = attrs.get("printer-is-accepting-jobs", True)
+    state = attrs.get("printer-state")
+
+    state_reasons = attrs.get("printer-state-reasons") or []
+    if isinstance(state_reasons, str):
+        state_reasons = [state_reasons]
+
+    ptype = attrs.get("printer-type", 0)
+    is_color = bool(ptype & cups.CUPS_PRINTER_COLOR)
+
+    if job.color and not is_color:
+        return 0.0
+
+    if not job.color and is_color:
+        if ALLOW_BW_ON_COLOR:
+            weight *= 0.5
+        else:
+            return 0.0
+
+    if state == cups.IPP_PRINTER_STOPPED or not accepting:
+        return 0.0
+
+    for r in state_reasons:
+        if ERROR_REGEX.search(r) or r in {"stopped", "paused", "offline-report"}:
+            return 0.0
+
+    if ("cups-waiting-for-job-completed" in state_reasons) or (state == cups.IPP_PRINTER_PROCESSING):
+        weight *= 0.5
+
+    return weight
+
+
+def choose_weighted_printer(conn, job: Job):
+    printers = conn.getPrinters()
+    names = []
+    weights = []
+
+    for name, attrs in printers.items():
+        w = get_printer_weight(name, attrs, job)
+        if w > 0:
+            names.append(name)
+            weights.append(w)
+
+    # all printers offline
+    if not names:
+        return None
+
+    return random.choices(names, weights=weights, k=1)[0]
+

@@ -72,12 +72,19 @@ def enforce_print(conn, mysql_pass, wayout_pass, job_data, job: Job):
         #     cancel_job(conn, wayout_pass, job, quo, NON_LETTER_ERROR)
         if job.pages > quo.daily:
             cancel_job(conn, wayout_pass, job, quo, INSUFFICIENT_QUOTA)
-        elif job.printer_name in COLOR_PRINTERS and job.pages > quo.color:
+        elif job.color and job.pages > quo.color: # TODO check this color logic
             cancel_job(conn, wayout_pass, job, quo, INSUFFICIENT_COLOR_QUOTA)
 
-        # release job
-        syslog(f"job {job.id}: released")
+        # get destination printer
+        job = job._replace(
+            printer_name=choose_weighted_printer(conn, job),
+        )
+        # FIXME: DB uses the printer_name to determine if the job is color, not job.color
+
+        # move and release job
+        conn.moveJob(job.id, job.printer_name)
         conn.setJobHoldUntil(job.id, "no-hold")
+        syslog(f"job {job.id}: released")
         save_pending_job_data(job_data, job)
 
 
