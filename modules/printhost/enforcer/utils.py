@@ -236,7 +236,6 @@ def choose_weighted_printer(conn, job: Job):
         w = get_printer_weight(name, attrs, job)
         if w > 0:
             uri = attrs.get("printer-uri-supported")
-            print(uri)
             printer_names_uris.append((name, uri))
             weights.append(w)
 
