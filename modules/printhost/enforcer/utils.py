@@ -123,6 +123,12 @@ def cancel_job(
 
 
 def format_notification(job: Job, quo: quota.UserQuota, message: Message):
+    quota = None
+    if message is NOTIFY_COLOR_QUOTA:
+        quota = quo.color
+    elif message is NOTIFY_QUOTA:
+        quota = quo.daily
+
     body = message.body.format(
         user=job.user,
         time=job.time,
@@ -130,7 +136,7 @@ def format_notification(job: Job, quo: quota.UserQuota, message: Message):
         document=job.document_title,
         printer=job.printer_name,
         pages=job.pages,
-        quota=quo.color if message is NOTIFY_COLOR_QUOTA else quo.daily
+        quota=quota,
     )
 
     return Message(subject=message.subject, body=body)
