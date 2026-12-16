@@ -89,7 +89,7 @@ def get_hostname(job: Job):
 
 
 def send_notification(
-    wayout_pass, job: Job, quo: quota.UserQuota | None, message: Message
+    wayout_pass, job: Job, message: Message
 ):
     try:
         if job.hostname == "":
@@ -111,11 +111,11 @@ def notify_user(
     wayout_pass, job: Job, quo: quota.UserQuota | None, reason: MessagePair
 ):
     if reason.message:
-        message = format_message(job, quo, reason.message)
+        message = format_email(job, quo, reason.message)
         send_mail_user(job.user, message.subject, message.body)
 
     send_notification(
-        wayout_pass, job, None, format_message(job, None, reason.notification)
+        wayout_pass, job, format_message(job, reason.notification)
     )
 
 
@@ -127,9 +127,7 @@ def cancel_job(
     sys.exit()
 
 
-def format_message(job: Job, quo: quota.UserQuota | None, message: Message):
-    quo_args = {}
-
+def format_message(job: Job, message: Message):
     if quo:
         quo_args = {
             daily_pages: quo.daily,
@@ -151,6 +149,25 @@ def format_message(job: Job, quo: quota.UserQuota | None, message: Message):
     )
 
     return Message(subject=message.subject, body=body)
+
+def format_email(job: Job, quo: quota.UserQuota, message: Message):
+    body = message.body.format(
+        user=job.user,
+        time=job.time,
+        doc_name=job.document_title,
+        document=job.document_title,
+        printer=job.printer_name,
+        pages=job.pages,
+        daily_quota=quota.daily_quota(),
+        semester_quota=quota.SEMESTERLY_QUOTA,
+        color_quota=quota.COLOR_QUOTA,
+        daily_pages: quo.daily,
+        semester_pages: quo.semesterly,
+        color_pages: quo.color,
+    )
+
+    return Message(subject=message.subject, body=body)
+
 
 
 def add_db_job(c, job: Job):
