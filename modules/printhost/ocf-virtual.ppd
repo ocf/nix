@@ -22,7 +22,7 @@
 
 *OpenUI *ColorModel/Color Mode: PickOne
 *OrderDependency: 10 AnySetup *ColorModel
-*DefaultColorModel: RGB
+*DefaultColorModel: Gray
 *ColorModel RGB/Color: "<</cupsColorSpace 1>>setpagedevice"
 *ColorModel Gray/Grayscale: "<</cupsColorSpace 0>>setpagedevice"
 *CloseUI: *ColorModel
