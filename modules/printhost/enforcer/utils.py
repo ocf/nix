@@ -123,13 +123,6 @@ def cancel_job(
 
 
 def format_message(job: Job, message: Message):
-    if quo:
-        quo_args = {
-            daily_pages: quo.daily,
-            semester_pages: quo.semesterly,
-            color_pages: quo.color,
-        }
-
     body = message.body.format(
         user=job.user,
         time=job.time,
@@ -140,7 +133,6 @@ def format_message(job: Job, message: Message):
         daily_quota=quota.daily_quota(),
         semester_quota=quota.SEMESTERLY_QUOTA,
         color_quota=quota.COLOR_QUOTA,
-        **quo_args
     )
 
     return Message(subject=message.subject, body=body)
@@ -156,9 +148,9 @@ def format_email(job: Job, quo: quota.UserQuota, message: Message):
         daily_quota=quota.daily_quota(),
         semester_quota=quota.SEMESTERLY_QUOTA,
         color_quota=quota.COLOR_QUOTA,
-        daily_pages: quo.daily,
-        semester_pages: quo.semesterly,
-        color_pages: quo.color,
+        daily_pages=quo.daily,
+        semester_pages=quo.semesterly,
+        color_pages=quo.color,
     )
 
     return Message(subject=message.subject, body=body)
