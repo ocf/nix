@@ -122,8 +122,8 @@ def notify_user(
 def cancel_job(
     conn, wayout_pass, job: Job, quo: quota.UserQuota | None, reason: MessagePair
 ):
+    conn.cancelJob(job.id) # cancel first in case notifying throws errors
     notify_user(wayout_pass, job, quo, reason)
-    conn.cancelJob(job.id)
     sys.exit()
 
 
