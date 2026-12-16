@@ -226,7 +226,7 @@ def get_printer_weight(name, attrs, job: Job):
 
 def choose_weighted_printer(conn, job: Job):
     printers = conn.getPrinters()
-    names = []
+    printer_names_uris = []
     weights = []
 
     for name, attrs in printers.items():
@@ -235,12 +235,14 @@ def choose_weighted_printer(conn, job: Job):
 
         w = get_printer_weight(name, attrs, job)
         if w > 0:
-            names.append(name)
+            uri = attrs.get("printer-uri-supported")
+            print(uri)
+            printer_names_uris.append((name, uri))
             weights.append(w)
 
     # all printers offline
     if not names:
-        return None
+        return None, None
 
     return random.choices(names, weights=weights, k=1)[0]
 
