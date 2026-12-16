@@ -130,9 +130,6 @@ def format_message(job: Job, message: Message):
         document=job.document_title,
         printer=job.printer_name,
         pages=job.pages,
-        daily_quota=quota.daily_quota(),
-        semester_quota=quota.SEMESTERLY_QUOTA,
-        color_quota=quota.COLOR_QUOTA,
     )
 
     return Message(subject=message.subject, body=body)
