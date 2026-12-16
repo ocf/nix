@@ -239,7 +239,9 @@
 
       forAllSystems =
         fn:
-        nixpkgs.lib.genAttrs (import systems) (system: fn (pkgsFor (hostDefaults // { inherit system; })));
+        nixpkgs-stable.lib.genAttrs (import systems) (
+          system: fn (pkgsFor (hostDefaults // { inherit system; }))
+        );
 
       readGroup =
         group:
