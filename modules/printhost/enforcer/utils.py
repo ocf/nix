@@ -128,11 +128,7 @@ def cancel_job(
 
 
 def format_message(job: Job, quo: quota.UserQuota | None, message: Message):
-    quo_args = {
-            daily_pages: None,
-            semester_pages: None,
-            color_pages: None,
-        }
+    quo_args = {}
 
     if quo:
         quo_args = {

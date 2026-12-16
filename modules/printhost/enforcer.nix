@@ -45,7 +45,7 @@ let
         --prefix PYTHONPATH : "$out/lib/${pname}"
     '';
 
-    meta.mainProcess = "${pname}";
+    meta.mainProgram = "${pname}";
   };
 in
 {
