@@ -16,11 +16,6 @@ from pypdf import PdfReader
 MYSQL_PASSWORD_FILE = "@mysqlPasswordFile@"
 WAYOUT_PASSWORD_FILE = "@wayoutPasswordFile@"
 
-# CUPS backend exit codes
-CUPS_BACKEND_OK = 0
-CUPS_BACKEND_FAILED = 1  # retry job
-CUPS_BACKEND_CANCEL = 5  # cancel job, don't retry
-
 WAYOUT_APP_NAME = "Printer"
 WAYOUT_PORT = 6767
 
@@ -53,7 +48,7 @@ def page_count(job: Job):
     total_sides = pages * copies
     if total_sides <= 0:
         syslog(f"failed to get document sides (pages={pages}, copies={copies})")
-        sys.exit(CUPS_BACKEND_CANCEL)
+        sys.exit()
     return total_sides
 
 
