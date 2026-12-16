@@ -241,8 +241,8 @@ def choose_weighted_printer(conn, job: Job):
             weights.append(w)
 
     # all printers offline
-    if not names:
+    if not printer_names_uris:
         return None, None
 
-    return random.choices(names, weights=weights, k=1)[0]
+    return random.choices(printer_names_uris, weights=weights, k=1)[0]
 
