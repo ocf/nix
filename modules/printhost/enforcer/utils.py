@@ -130,7 +130,7 @@ def format_notification(job: Job, quo: quota.UserQuota, message: Message):
         document=job.document_title,
         printer=job.printer_name,
         pages=job.pages,
-        quota=quo.color if job.color else quo.daily
+        quota=quo.color if message is NOTIFY_COLOR_QUOTA else quo.daily
     )
 
     return Message(subject=message.subject, body=body)

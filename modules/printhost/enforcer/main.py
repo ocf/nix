@@ -166,6 +166,7 @@ def monitor_cups_jobs(conn, job_data):
                         new_job_ids.append(job_id)
                     elif reason == "job-completed":
                         completed_job_ids.append(job_id)
+                    # FIXME: handle job-canceled
                 else:
                     syslog("failed to get job id")
 
