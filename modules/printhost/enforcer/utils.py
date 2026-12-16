@@ -111,9 +111,11 @@ def notify_user(
     wayout_pass, job: Job, quo: quota.UserQuota | None, reason: MessagePair
 ):
     if reason.message:
-        send_printer_mail(format_message(job, quo, reason.message), job, quo)
+        message = format_message(job, quo, reason.message)
+        send_mail_user(job.user, message.subject, message.body)
+
     send_notification(
-        wayout_pass, job, quo, format_message(job, quo, reason.notification)
+        wayout_pass, job, None, format_message(job, None, reason.notification)
     )
 
 
