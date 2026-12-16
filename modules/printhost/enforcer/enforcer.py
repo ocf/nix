@@ -77,6 +77,12 @@ def enforce_print(conn, mysql_pass, wayout_pass, job_data, job: Job):
 
         # get destination printer
         dest_printer_name = choose_weighted_printer(conn, job)
+        
+        # if no printer can be found for this print
+        if not dest_printer_name:
+            syslog(f"job {job.id}: no printer was available to handle the job")
+            cancel_job(conn, wayout_pass, job, None, ENFORCER_ERROR)
+
         job = job._replace(
             printer_name=dest_printer_name,
         )

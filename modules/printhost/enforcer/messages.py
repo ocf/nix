@@ -147,7 +147,7 @@ NOTIFY_QUOTA = Message(
 NOTIFY_COLOR_QUOTA = Message(
     subject="Insufficient Color Quota",
     body=dedent("""\
-        Your print job failed due to insufficient color quota. Your job was
+        Your print job failed due to insufficient color pages. Your job was
         {pages} pages, and you have {quota} color pages remaining today.\
 """),
 )
