@@ -110,7 +110,7 @@ def notify_user(
         send_mail_user(job.user, message.subject, message.body)
 
     send_notification(
-        wayout_pass, job, format_message(job, reason.notification)
+        wayout_pass, job, format_notification(job, quo, reason.notification)
     )
 
 
@@ -122,7 +122,7 @@ def cancel_job(
     sys.exit()
 
 
-def format_message(job: Job, message: Message):
+def format_notification(job: Job, quo: quota.UserQuota, message: Message):
     body = message.body.format(
         user=job.user,
         time=job.time,
@@ -130,6 +130,7 @@ def format_message(job: Job, message: Message):
         document=job.document_title,
         printer=job.printer_name,
         pages=job.pages,
+        quota=quo.color if job.color else quo.daily
     )
 
     return Message(subject=message.subject, body=body)
