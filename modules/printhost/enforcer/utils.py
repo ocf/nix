@@ -185,7 +185,7 @@ def get_pending_job_data(job_data, job):
 
 
 
-ALLOW_BW_ON_COLOR = True
+ALLOW_BW_ON_COLOR = False
 ERROR_REGEX = re.compile(r"-error$")
 # return a weight for load balancing
 # printers with a weight == 0 will not be chosen
