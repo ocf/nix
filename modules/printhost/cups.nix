@@ -110,7 +110,7 @@ in
     hardware.printers =
       let
         bwPrinters = [
-          "logjam"
+          #"logjam"
           "papercut"
           "pagefault"
         ];
