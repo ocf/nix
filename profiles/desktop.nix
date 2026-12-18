@@ -111,6 +111,9 @@
   # More info: https://nix.dev/guides/faq#how-to-run-non-nix-executables
   programs.nix-ld.enable = true;
 
+  programs.appimage.enable = true;
+  programs.appimage.binfmt = true;
+
   # Add forward flag to tickets on desktops
   security.krb5.settings.libdefaults.forwardable = true;
 
