@@ -337,11 +337,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796718161,
-        "narHash": "sha256-EJqRQ/PTkGPe6HxHh68k3xgD4mxhdVy0nw+tOmjXYx4=",
+        "lastModified": 1797322723,
+        "narHash": "sha256-QCCJMSojPBPQbT6RdS9X+o12KvQ429SFLjUj1D3/hls=",
         "owner": "Mic92",
         "repo": "niks3",
-        "rev": "c3ca5367ce8110dad8f19ebdec0cab40f7cc6780",
+        "rev": "835171afe6a5ca5ecfce775925148a81528b9e83",
         "type": "github"
       },
       "original": {
@@ -358,11 +358,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796554698,
-        "narHash": "sha256-HD+gzu9E9NDrh3T5CaZiCwP5JRKhu3PpNLgGcw9EtDk=",
+        "lastModified": 1797180189,
+        "narHash": "sha256-hhm/mu8BU4J3NYffSz8I7B/NChaKE8M5kbU0f/xFMGY=",
         "owner": "nix-community",
         "repo": "nix-index-database",
-        "rev": "8b44a868d76dad6f757029e918541b3803a3539d",
+        "rev": "994c41041a6b4f1e58d01fe07f69a881553678e7",
         "type": "github"
       },
       "original": {
@@ -374,11 +374,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1796744150,
-        "narHash": "sha256-ZXz4jAZDcTP0XjUYgcPB8URKwAKEbYjJiN54+jf3cmE=",
-        "rev": "d61a98b17c970e8ae1a536a96e0f5b6e540a6d4c",
+        "lastModified": 1797531886,
+        "narHash": "sha256-f8e0uOIF0iPMPLPL493PY7tR4hsJV5F8W/zfCxUfrOI=",
+        "rev": "c667bdf31309ac3569c50f81e1043ccf82f14088",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/26.05-small/nixos-26.05.15790.d61a98b17c97/nixexprs.tar.zst?lastModified=1796744150&rev=d61a98b17c970e8ae1a536a96e0f5b6e540a6d4c"
+        "url": "https://releases.nixos.org/nixos/26.05-small/nixos-26.05.16096.c667bdf31309/nixexprs.tar.zst?lastModified=1797531886&rev=c667bdf31309ac3569c50f81e1043ccf82f14088"
       },
       "original": {
         "type": "tarball",
@@ -403,11 +403,11 @@
     },
     "nixpkgs-stable": {
       "locked": {
-        "lastModified": 1796497007,
-        "narHash": "sha256-TrIgIRbebWgLXtGxWebQQ3+/421M7x6bwvyOfuLiz8o=",
-        "rev": "3c1b4aef12b6d7161428c0a4caf721a9ebc69277",
+        "lastModified": 1797455030,
+        "narHash": "sha256-lK9rBJ/IjLgzXIAWTd0gTXsyEcqaHVIaWMDH4MVCNsY=",
+        "rev": "5d67bbb77f884d1241d78cc7037efa20762c5294",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/26.05/nixos-26.05.15675.3c1b4aef12b6/nixexprs.tar.zst?lastModified=1796497007&rev=3c1b4aef12b6d7161428c0a4caf721a9ebc69277"
+        "url": "https://releases.nixos.org/nixos/26.05/nixos-26.05.16066.5d67bbb77f88/nixexprs.tar.zst?lastModified=1797455030&rev=5d67bbb77f884d1241d78cc7037efa20762c5294"
       },
       "original": {
         "type": "tarball",
@@ -416,11 +416,11 @@
     },
     "nixpkgs-unstable": {
       "locked": {
-        "lastModified": 1796087880,
-        "narHash": "sha256-F5k2iGWFHyuGmoT591I+1h26ZbdInh3jETd62cCn8W4=",
-        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
+        "lastModified": 1797460341,
+        "narHash": "sha256-vaHcLEvJYSWZxA8JACbMyoInlrige/XJbC8mJBsitds=",
+        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1133805.c555305170f8/nixexprs.tar.zst?lastModified=1796087880&rev=c555305170f8bdcc9d420912c04cdf3d6d61d08c"
+        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1143916.23bf3288d87f/nixexprs.tar.zst?lastModified=1797460341&rev=23bf3288d87fd6d46b0f2ef6e7050b770839f5d6"
       },
       "original": {
         "type": "tarball",
@@ -515,11 +515,11 @@
     },
     "ocf-sync-etc": {
       "locked": {
-        "lastModified": 1796690764,
-        "narHash": "sha256-otKJ4O0IDRDC5iNFEmZe2qYzCoP68tSnFe4KuvDb2TA=",
+        "lastModified": 1797283251,
+        "narHash": "sha256-izMGato6eRAPMTYKb6B37zOClVJu1kdglfvU+YinusY=",
         "owner": "ocf",
         "repo": "etc",
-        "rev": "8540392f75ee80a81fa96c92a79833b89f763f96",
+        "rev": "ddd51fcb3f94d1e01543e46cfe11e19a1b3ba588",
         "type": "github"
       },
       "original": {
