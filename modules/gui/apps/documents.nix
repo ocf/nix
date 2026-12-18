@@ -55,6 +55,7 @@ in
       # pdfs
       kdePackages.okular
       papers
+      pdfarranger
 
       # libreoffice
       libreoffice
