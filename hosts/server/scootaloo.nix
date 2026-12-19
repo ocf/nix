@@ -6,6 +6,13 @@
 }:
 
 {
+  # breaks scootaloo since cups evaluates options that dont exist on
+  # nixpkgs-deprecated
+  # FIXME: remove when scootaloo is updated
+  disabledModules = [
+    ../../modules/printhost/cups.nix
+  ];
+
   imports = [ ../../hardware/virtualized.nix ];
 
   ocf.network = {

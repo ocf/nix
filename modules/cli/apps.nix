@@ -80,7 +80,8 @@ in
       git-lfs
       mercurial
       pre-commit
-      sapling
+      # FIXME: breaks on nixos-26.11-small
+      #sapling
       subversion
 
       # debuggers, and build tools
@@ -125,7 +126,7 @@ in
       delve
       godot # has both cli and gui tools
       libxml2 # xmllint
-      elixir
+      beamPackages.elixir
       clojure
       maven
       scala_3
@@ -174,7 +175,7 @@ in
       ))
 
       # teX
-      texlive.combined.scheme-medium
+      texliveMedium
 
       # python
       (python3.withPackages (
@@ -232,7 +233,7 @@ in
       asciinema
       colordiff
       ack
-      silver-searcher
+      silver-searcher-ng
       shellcheck
       fzf
       bar
