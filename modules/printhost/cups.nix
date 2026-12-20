@@ -179,6 +179,6 @@ in
         };
       };
 
-    services.avahi.enable = lib.mkForce false;
+    services.avahi.enable = true;
   };
 }
