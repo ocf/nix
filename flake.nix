@@ -5,11 +5,10 @@
     # default nixpkgs channel is stable small for quicker security updates.
     # big channel can be used on demand if stable small leads to ballooned
     # build times.
-    nixpkgs.url = "https://channels.nixos.org/nixos-26.05-small/nixexprs.tar.zst";
-    nixpkgs-stable.url = "https://channels.nixos.org/nixos-26.05/nixexprs.tar.zst";
+    nixpkgs.url = "https://channels.nixos.org/nixos-26.11-small/nixexprs.tar.zst";
+    nixpkgs-stable.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
 
     nixpkgs-unstable.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
-    nixpkgs-deprecated.url = "github:nixos/nixpkgs/nixos-25.11";
 
     systems.url = "github:nix-systems/default/main";
 
@@ -92,7 +91,6 @@
       nixpkgs,
       nixpkgs-stable,
       nixpkgs-unstable,
-      nixpkgs-deprecated,
       systems,
       colmena,
       agenix,
@@ -163,7 +161,7 @@
               "zoom"
               "drawio"
               "datagrip"
-              "idea"
+              "intellij-idea"
               "pycharm"
               "davinci-resolve"
               "1password"
@@ -231,7 +229,6 @@
           # this should only be used as a *temporary* measure when the version of
           # a package in nixpkgs stable is not sufficiently updated
           pkgs-unstable = pkgsFromInput nixpkgs-unstable;
-          pkgs-deprecated = pkgsFromInput nixpkgs-deprecated;
         };
 
       mapHostOverrides =
@@ -344,7 +341,6 @@
         plasma-applet-commandoutput = final.callPackage ./pkgs/plasma-applet-commandoutput.nix { };
         ocf-cosmic-applets = ocf-cosmic-applets.packages.${final.stdenv.hostPlatform.system}.default;
         ocf-cosmic-greeter = final.callPackage ./pkgs/ocf-cosmic-greeter.nix { };
-        ocf-hplip = final.callPackage ./pkgs/ocf-hplip.nix { };
         ocf-niks3-push = final.callPackage ./pkgs/ocf-niks3-push {
           niks3 = niks3.packages.${final.stdenv.hostPlatform.system}.default;
         };

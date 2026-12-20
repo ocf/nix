@@ -35,7 +35,6 @@
   boot = {
     loader.systemd-boot.consoleMode = "max";
     loader.timeout = 0;
-    initrd.systemd.enable = true;
   };
 
   # FIXME: suspend causes problems with nfs. disable until we fix this
@@ -86,7 +85,6 @@
     pipewire = {
       enable = true;
       pulse.enable = true;
-      jack.enable = true;
       alsa.enable = true;
     };
   };
@@ -113,6 +111,8 @@
 
   programs.appimage.enable = true;
   programs.appimage.binfmt = true;
+
+  services.flatpak.enable = true;
 
   # Add forward flag to tickets on desktops
   security.krb5.settings.libdefaults.forwardable = true;
