@@ -63,5 +63,7 @@ in
       "${cfg.subdomain}.ocf.berkeley.edu"
       "${cfg.subdomain}.ocf.io"
     ];
+
+    ocf.oci.enable = true;
   };
 }
