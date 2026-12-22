@@ -81,6 +81,10 @@
           type = "zfs_fs";
           mountpoint = "/persist";
         };
+        games = {
+          type = "zfs_fs";
+          mountpoint = "/games";
+        };
       };
     };
   };
