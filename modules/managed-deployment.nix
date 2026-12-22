@@ -99,14 +99,14 @@ in
           }
         ];
 
-        # add deploy-user to allowed groups if staffOnlySSH is enabled
-        services.openssh.settings.AllowGroups = lib.mkIf config.ocf.auth.staffOnlySSH [
+        # add deploy-user to allowed groups if ssh.staffOnly is enabled
+        services.openssh.settings.AllowGroups = lib.mkIf config.ocf.auth.ssh.staffOnly [
           deploy-user
         ];
       }
 
       (lib.mkIf cfg.emergencyRootSSH {
-        services.openssh.settings.AllowGroups = lib.mkIf config.ocf.auth.staffOnlySSH [
+        services.openssh.settings.AllowGroups = lib.mkIf config.ocf.auth.ssh.staffOnly [
           "root"
         ];
         # for when things really go wrong (for example if ldap doesnt work)

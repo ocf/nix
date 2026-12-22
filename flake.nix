@@ -377,7 +377,7 @@
           deployPkgs = [
             colmena.packages.${pkgs.stdenv.hostPlatform.system}.colmena
             pkgs.git
-            pkgs.openssh_gssapi
+            pkgs.opensshWithKerberos
             pkgs.wol
             pkgs.nixfmt-tree
             pkgs.nix-fast-build

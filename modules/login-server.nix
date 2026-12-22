@@ -80,7 +80,7 @@ in
     })
 
     (lib.mkIf (cfg.enable && cfg.public) {
-      ocf.auth.staffOnlySSH = false;
+      ocf.auth.ssh.staffOnly = false;
       ocf.ttyd.enable = true;
 
       # makemysql-real runs as the mysql user for privilege separation
