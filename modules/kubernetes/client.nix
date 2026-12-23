@@ -23,13 +23,20 @@ in
   config = lib.mkIf cfg.enable {
     environment = lib.mkMerge [
       {
+        # clients for core components in the cluster
+        # conveniences should go in ocf.cli.apps instead
         systemPackages =
           with pkgs;
           [
             kubectl
-            kubectl-rook-ceph
             fluxcd
-            argocd
+            argocd # FIXME: remove once everything is managed with flux
+
+            # cli tools for components in our cluster
+            cilium-cli
+            kubectl-rook-ceph
+            kubevirt
+            velero
           ]
           ++ lib.optionals cfg.oidcLogin.enable (with pkgs; [ kubelogin-oidc ]);
       }
