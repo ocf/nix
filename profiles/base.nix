@@ -212,6 +212,7 @@ in
     openldap
     lsof
     jq
+    yq-go
     pv
     pwgen
     tree

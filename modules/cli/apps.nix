@@ -51,7 +51,10 @@ in
       lynx
       epic5
       znc
+
+      # kubernetes conveniences
       k9s
+      stern
 
       # fetch
       hyfetch
