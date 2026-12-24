@@ -75,60 +75,76 @@ in
 
         DefaultShared Yes
 
+        DefaultAuthType Negotiate
+
         <Location />
+          AuthType Default
+          Require valid-user
           Order allow,deny
-          Allow from 169.229.226.0/24
-          Allow from [2607:f140:8801::]/64
-          Allow from localhost
+          Allow all
+        </Location>
+
+        <Location /printers>
+          AuthType Default
+          Require user @SYSTEM
+          Order allow,deny
+          Allow all
+        </Location>
+
+        <Location /classes>
+          AuthType Default
+          Require user @SYSTEM
+          Order allow,deny
+          Allow all
         </Location>
 
         <Location /jobs>
+          AuthType Default
           Require user @SYSTEM
           Order allow,deny
-          Allow from 169.229.226.0/24
-          Allow from [2607:f140:8801::]/64
-          Allow from localhost
+          Allow all
         </Location>
 
         <Location /admin>
+          AuthType Default
           Require user @SYSTEM
           Order allow,deny
-          Allow from 169.229.226.0/24
-          Allow from [2607:f140:8801::]/64
-          Allow from localhost
+          Allow all
         </Location>
 
         <Location /admin/conf>
+          AuthType Default
           Require user @SYSTEM
           Order allow,deny
-          Allow from 169.229.226.0/24
-          Allow from [2607:f140:8801::]/64
-          Allow from localhost
+          Allow all
         </Location>
 
         <Policy default>
           JobPrivateAccess all
           JobPrivateValues none
 
-          # users can manage their own jobs and @SYSTEM group can manage all jobs
           <Limit Send-Document Send-URI Hold-Job Release-Job Restart-Job Purge-Jobs Set-Job-Attributes Create-Job-Subscription Renew-Subscription Cancel-Subscription Get-Notifications Reprocess-Job Cancel-Current-Job Suspend-Current-Job Resume-Job CUPS-Move-Job CUPS-Get-Document Cancel-Job CUPS-Authenticate-Job>
+            AuthType Default
             Require user @OWNER @SYSTEM
             Order deny,allow
           </Limit>
 
-          # restrict management to @SYSTEM
           <Limit CUPS-Add-Modify-Printer CUPS-Delete-Printer CUPS-Add-Modify-Class CUPS-Delete-Class CUPS-Set-Default Pause-Printer Resume-Printer Enable-Printer Disable-Printer Pause-Printer-After-Current-Job Hold-New-Jobs Release-Held-New-Jobs Deactivate-Printer Activate-Printer Restart-Printer Shutdown-Printer Startup-Printer Promote-Job Schedule-Job-After CUPS-Accept-Jobs CUPS-Reject-Jobs>
+            AuthType Default
             Require user @SYSTEM
             Order deny,allow
           </Limit>
 
           <Limit All>
+            AuthType Default
+            Require valid-user
             Order deny,allow
           </Limit>
         </Policy>
       '';
       extraFilesConf = ''
-        SystemGroup ocfstaff opstaff
+        SystemGroup root ocfstaff opstaff
+        StripUserDomain Yes
         ServerKeychain /etc/cups-certs
       '';
       drivers = [

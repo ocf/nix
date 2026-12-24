@@ -353,6 +353,11 @@
             hash = "sha256-q02c1/PlgGAJHSsklyIj1kAWdfEcSbZav09u8x3qIv8=";
           };
           patches = [ ];
+
+          # build with kerberos support
+          configureFlags = old.configureFlags ++ [ "--enable-gssapi" ];
+          buildInputs = old.buildInputs ++ [ final.libkrb5 ];
+          env.KRB5CONFIG = final.lib.getExe' (final.lib.getDev final.libkrb5) "krb5-config";
         });
 
         # nixpkgs quota is built without RPC support, it can't query
