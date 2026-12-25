@@ -345,14 +345,19 @@
           niks3 = niks3.packages.${final.stdenv.hostPlatform.system}.default;
         };
 
-        # FIXME: update cups to 2.4.20 to fix CVE's until NixOS/nixpkgs#586508 reaches stable
+        # FIXME: update cups to 2.4.21 until NixOS/nixpkgs#600532 reaches stable
         ocf-cups = prev.cups.overrideAttrs (old: {
-          version = "2.4.20";
+          version = "2.4.21";
           src = final.fetchurl {
             inherit (old.src) url;
-            hash = "sha256-q02c1/PlgGAJHSsklyIj1kAWdfEcSbZav09u8x3qIv8=";
+            hash = "sha256-fsSM8qgYJmox+MOMtMmGxon3d2YF3oOzUqVecoG+pw8=";
           };
           patches = [ ];
+
+          # build with kerberos support
+          configureFlags = old.configureFlags ++ [ "--enable-gssapi" ];
+          buildInputs = old.buildInputs ++ [ final.libkrb5 ];
+          env.KRB5CONFIG = final.lib.getExe' (final.lib.getDev final.libkrb5) "krb5-config";
         });
 
         # nixpkgs quota is built without RPC support, it can't query
