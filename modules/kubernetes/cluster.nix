@@ -177,6 +177,11 @@ in
       settings.crio.image.short_name_mode = "disabled";
     };
 
+    virtualisation.containers.registries.settings.registries.search.registries = [
+      "docker.io"
+      "quay.io"
+    ];
+
     environment.etc = {
       # NixOS cri-o config does weird stuff... reverting these
       "cni/net.d/10-crio-bridge.conflist".enable = false;
